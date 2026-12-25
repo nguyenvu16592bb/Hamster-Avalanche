@@ -1,0 +1,20 @@
+# Hamster Tuyet — main scene. The 3D village/track and every UI panel are built from code
+# by GameController (game.v / world.v / ui.v) with code-made low-poly meshes (models.v).
+node Main {
+  Environment3D { sky = [135, 200, 245]  ground = [240, 246, 255]  ambient = 0.92  fog_color = [190, 220, 248]  fog_density = 0.0075 }
+  node Sun {
+    DirectionalLight3D { direction = [-0.5, -1, 0.35]  color = [255, 244, 220]  intensity = 0.5  shadows = true  shadow_distance = 45  shadow_strength = 0.4 }
+  }
+  node Sky { Skybox3D { clouds = 0.45  sun_size = 0.05 } }
+  node Camera {
+    Transform3D { position = [0, 5, -10] }
+    Camera3D { fov = 58  far = 260 }
+  }
+  node World { }
+  node Game {
+    GameController { }
+  }
+  node HUD {
+    Canvas { }
+  }
+}
