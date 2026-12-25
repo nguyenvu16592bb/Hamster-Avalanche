@@ -318,6 +318,17 @@ fn (mut g GameController) sfx(name string) {
 	}
 }
 
+// buzz: haptic feedback hook (kind: 'pow' | 'combo' | 'launch' | 'stop'),
+// restored from the v3 build (the GFX branch only kept the Rung toggle).
+// Velo has no JS interop, so on web scripts/pack-1file.py replaces this
+// method's body in the built JS with a navigator.vibrate call that honours
+// vibrate_on (saved as hs_vibrate). No-op on non-web targets.
+fn (mut g GameController) buzz(kind string) {
+	if g.vibrate_on && kind == '' {
+		return
+	}
+}
+
 // coin_note: nhat xu lien tiep thi not cao dan
 fn (mut g GameController) coin_note() {
 	g.coin_run = if g.time - g.coin_time < 0.7 { g.coin_run + 1 } else { 0 }
@@ -509,7 +520,7 @@ fn (mut g GameController) cross_marks() {
 		g.sfx('chieng')
 		g.clear_popups()
 		g.mark_time = g.time
-		g.popup('VE DICH ${finish_at(g.leg)}m!  +${bonus} xu', rgba(255, 220, 80, 255), 54)
+		g.popup('VỀ ĐÍCH ${finish_at(g.leg)}m!  +${bonus} xu', rgba(255, 220, 80, 255), 54)
 		for sx in [f32(-5), f32(5)] {
 			g.burst(core.vec3(sx, 2.4, g.ball_z + 3), rgba(255, 210, 80, 255))
 		}
@@ -517,7 +528,7 @@ fn (mut g GameController) cross_marks() {
 	if g.best > 12 && !g.rec_passed && int(g.dist) > g.best {
 		g.rec_passed = true
 		g.sfx('win')
-		g.popup('KY LUC MOI!', rgba(255, 160, 70, 255), 60)
+		g.popup('KỶ LỤC MỚI!', rgba(255, 160, 70, 255), 60)
 	}
 }
 
@@ -729,9 +740,9 @@ fn (mut g GameController) place_dots() {
 
 fn world_name(w int) string {
 	return match w {
-		1 { 'Vung 2 - Rung Man' }
-		2 { 'Vung 3 - Dem Cuc Quang' }
-		else { 'Vung 1 - Ban Suong' }
+		1 { 'Vùng 2 - Rừng Mận' }
+		2 { 'Vùng 3 - Đêm Cực Quang' }
+		else { 'Vùng 1 - Bản Sương' }
 	}
 }
 
@@ -757,9 +768,9 @@ fn (mut g GameController) set_state(s int) {
 
 const max_level = 50
 
-const up_names = ['Luc na', 'Bong to', 'Nam cham xu', 'Thuong combo', 'Lan xa', 'Vo cung', 'Thuong dich', 'Dong quy',
-	'Duoi sang', 'Tay lai', 'Giu combo', 'Tang toc', 'Nhay cao', 'Den che cho', 'Hoi suc', 'May man']
-const trail_names = ['Vet tuyet', 'Tho cam', 'Hoa man', 'Dom dom', 'Cuc quang']
+const up_names = ['Lực ná', 'Bóng to', 'Nam châm xu', 'Thưởng combo', 'Lăn xa', 'Vỏ cứng', 'Thưởng đích', 'Đồng quý',
+	'Đuôi sáng', 'Tay lái', 'Giữ combo', 'Tăng tốc', 'Nhảy cao', 'Đèn che chở', 'Hồi sức', 'May mắn']
+const trail_names = ['Vệt tuyết', 'Thổ cẩm', 'Hoa mận', 'Đom đóm', 'Cực quang']
 
 fn jump_height(l int) f32 {
 	v := 7.2 + soft(l, 4, 20)
@@ -794,22 +805,22 @@ fn (g &GameController) plan_buy(i int) (int, int) {
 fn (g &GameController) up_effect(i int) string {
 	l := g.ups[i]
 	return match i {
-		0 { 'Toc do +${int(soft(l, 2, 20) * 100)}%' }
-		1 { 'Bong to +${int(soft(l, 0.5, 15) * 190)}%' }
-		2 { 'Tam hut ${1.1 + soft(l, 5, 14):.1f}m' }
+		0 { 'Tốc độ +${int(soft(l, 2, 20) * 100)}%' }
+		1 { 'Bóng to +${int(soft(l, 0.5, 15) * 190)}%' }
+		2 { 'Tầm hút ${1.1 + soft(l, 5, 14):.1f}m' }
 		3 { 'Combo +${l * 8}%' }
-		4 { 'Ma sat -${int((1 - 1 / (1 + 0.04 * f32(l))) * 100)}%' }
-		5 { 'Va cham nhe -${int((1 - 1 / (1 + 0.07 * f32(l))) * 100)}%' }
-		6 { 'Thuong vach +${l * 25}%' }
-		7 { 'Moi dong ${2 + l / 2} xu' }
-		8 { if l == 0 { 'Moi 10m +0 xu' } else { 'Moi 10m +${1 + l / 3} xu' } }
-		9 { 'Lai nhay +${int(soft(l, 1.2, 20) * 100)}%' }
-		10 { 'Giu combo ${2.6 + f32(l) * 0.08:.1f}s' }
-		11 { '${1 + l / 10} lan, +${int((6 + soft(l, 8, 20)) * 3.6)} km/h' }
+		4 { 'Ma sát -${int((1 - 1 / (1 + 0.04 * f32(l))) * 100)}%' }
+		5 { 'Va chạm nhẹ -${int((1 - 1 / (1 + 0.07 * f32(l))) * 100)}%' }
+		6 { 'Thưởng vạch +${l * 25}%' }
+		7 { 'Mỗi đồng ${2 + l / 2} xu' }
+		8 { if l == 0 { 'Mỗi 10m +0 xu' } else { 'Mỗi 10m +${1 + l / 3} xu' } }
+		9 { 'Lái nhạy +${int(soft(l, 1.2, 20) * 100)}%' }
+		10 { 'Giữ combo ${2.6 + f32(l) * 0.08:.1f}s' }
+		11 { '${1 + l / 10} lần, +${int((6 + soft(l, 8, 20)) * 3.6)} km/h' }
 		12 { 'Cao ${jump_height(l):.1f}m' }
-		13 { if l == 0 { 'Chua co den' } else { 'Che ${1 + l / 10} cu dam bang' } }
-		14 { if l == 0 { 'Chua mo' } else { 'Lan tiep ${int((7 + soft(l, 16, 20)) * 3.6)} km/h' } }
-		else { 'Gui va xu +${int(soft(l, 0.36, 20) * 160)}%' }
+		13 { if l == 0 { 'Chưa có đèn' } else { 'Che ${1 + l / 10} cú đâm băng' } }
+		14 { if l == 0 { 'Chưa mở' } else { 'Lăn tiếp ${int((7 + soft(l, 16, 20)) * 3.6)} km/h' } }
+		else { 'Gùi và xu +${int(soft(l, 0.36, 20) * 160)}%' }
 	}
 }
 
@@ -824,28 +835,28 @@ fn world_cost(i int) int {
 fn (mut g GameController) refresh_labels() {
 	g.set_label('coins', 'Xu ${g.coins}')
 	g.set_label('home_world', world_name(g.world))
-	g.set_label('home_best', 'Ky luc: ${g.best}m')
-	g.set_label('hud_world', '${world_name(g.world)} · Dich ${finish_at(g.leg + 1)}m')
+	g.set_label('home_best', 'Kỷ lục: ${g.best}m')
+	g.set_label('hud_world', '${world_name(g.world)} · Đích ${finish_at(g.leg + 1)}m')
 	g.leg_shown = g.leg
 	for i in 0 .. 8 {
 		u := g.shop_page * 8 + i
 		n, price := g.plan_buy(u)
-		g.set_label('up_name${i}', if u == 8 { 'Duoi: ${trail_names[math.min(g.ups[8] / 10, 4)]}' } else { up_names[u] })
-		g.set_label('up_lvl${i}', 'Cap ${g.ups[u]}/${max_level}')
+		g.set_label('up_name${i}', if u == 8 { 'Đuôi: ${trail_names[math.min(g.ups[8] / 10, 4)]}' } else { up_names[u] })
+		g.set_label('up_lvl${i}', 'Cấp ${g.ups[u]}/${max_level}')
 		g.set_label('up_desc${i}', g.up_effect(u))
-		g.set_btn_text('buy${i}', if n == 0 { 'TOI DA' } else if n > 1 { '+${n}: ${price}' } else { 'Xu ${price}' })
+		g.set_btn_text('buy${i}', if n == 0 { 'TỐI ĐA' } else if n > 1 { '+${n}: ${price}' } else { 'Xu ${price}' })
 		g.set_btn_color('buy${i}', if n > 0 && g.coins >= price { rgba(245, 145, 40, 255) } else { rgba(120, 125, 140, 255) })
 	}
 	g.set_btn_text('page', 'Trang ${g.shop_page + 1}/2')
-	g.set_btn_text('mode', ['Mua x1', 'Mua x10', 'Mua toi da'][g.buy_mode])
-	g.set_btn_text('set_music', if g.music_on { 'Nhac nen: Bat' } else { 'Nhac nen: Tat' })
-	skin_names := ['Co dien', 'Hong', 'Bang', 'Vang', 'Tim', 'Bac ha']
+	g.set_btn_text('mode', ['Mua x1', 'Mua x10', 'Mua tối đa'][g.buy_mode])
+	g.set_btn_text('set_music', if g.music_on { 'Nhạc nền: Bật' } else { 'Nhạc nền: Tắt' })
+	skin_names := ['Cổ điển', 'Hồng', 'Băng', 'Vàng', 'Tím', 'Bạc hà']
 	for i in 0 .. 6 {
 		owned := g.skins_own & (1 << i) != 0
 		label := if g.skin == i {
-			'${skin_names[i]}\n✓ Dang dung'
+			'${skin_names[i]}\n✓ Đang dùng'
 		} else if owned {
-			'${skin_names[i]}\nChon'
+			'${skin_names[i]}\nChọn'
 		} else {
 			'${skin_names[i]}\nXu ${skin_cost(i)}'
 		}
@@ -853,13 +864,13 @@ fn (mut g GameController) refresh_labels() {
 		c := skin_colors()[i]
 		g.set_btn_color('skin${i}', if g.skin == i { rgba(70, 190, 95, 255) } else { core.rgba(c.r, c.g, c.b, 255) })
 	}
-	world_names := ['Vung 1\nBan Suong', 'Vung 2\nRung Man', 'Vung 3\nDem Cuc Quang']
+	world_names := ['Vùng 1\nBản Sương', 'Vùng 2\nRừng Mận', 'Vùng 3\nĐêm Cực Quang']
 	for i in 0 .. 3 {
 		owned := g.worlds_own & (1 << i) != 0
 		label := if g.world == i {
-			'${world_names[i]}\n✓ Dang choi'
+			'${world_names[i]}\n✓ Đang chơi'
 		} else if owned {
-			'${world_names[i]}\nChon'
+			'${world_names[i]}\nChọn'
 		} else {
 			'${world_names[i]}\nXu ${world_cost(i)}'
 		}
@@ -872,17 +883,17 @@ fn (mut g GameController) refresh_labels() {
 		g.set_label('quest_text${i}', q[0])
 		g.set_label('quest_prog${i}', q[1])
 		done := g.quest_done(i)
-		g.set_btn_text('claim${i}', if done { 'Nhan Xu' } else { 'Chua xong' })
+		g.set_btn_text('claim${i}', if done { 'Nhận Xu' } else { 'Chưa xong' })
 		g.set_btn_color('claim${i}', if done { rgba(70, 190, 95, 255) } else { rgba(120, 125, 140, 255) })
 	}
-	g.set_btn_text('set_sound', if g.sound_on { 'Am thanh: Bat' } else { 'Am thanh: Tat' })
-	g.set_btn_text('set_vibrate', if g.vibrate_on { 'Rung: Bat' } else { 'Rung: Tat' })
-	g.set_btn_text('set_quality', if g.quality == 1 { 'Chat luong: Cao' } else { 'Chat luong: Thap' })
-	g.set_btn_text('set_fx', if g.fx_on { 'Hieu ung: Bat' } else { 'Hieu ung: Tat' })
+	g.set_btn_text('set_sound', if g.sound_on { 'Âm thanh: Bật' } else { 'Âm thanh: Tắt' })
+	g.set_btn_text('set_vibrate', if g.vibrate_on { 'Rung: Bật' } else { 'Rung: Tắt' })
+	g.set_btn_text('set_quality', if g.quality == 1 { 'Chất lượng: Cao' } else { 'Chất lượng: Thấp' })
+	g.set_btn_text('set_fx', if g.fx_on { 'Hiệu ứng: Bật' } else { 'Hiệu ứng: Tắt' })
 	g.set_btn_text('sound', if g.sound_on { '♪' } else { '✕' })
 }
 
-// Nhiem vu co vo han bac: nhan thuong xong thi len muc tieu cao hon.
+// Nhiệm vụ co vo han bac: nhan thuong xong thi len muc tieu cao hon.
 fn (g &GameController) quest_target(i int) int {
 	t := g.tiers[i]
 	return match i {
@@ -902,10 +913,10 @@ fn (g &GameController) quest_reward(i int) int {
 }
 
 fn (g &GameController) quest_data() [][]string {
-	names := ['Pha vat can', 'Di xa 1 luot', 'Kiem tong xu', 'Dat combo']
+	names := ['Phá vật cản', 'Đi xa 1 lượt', 'Kiếm tổng xu', 'Đạt combo']
 	mut out := [][]string{}
 	for i in 0 .. 4 {
-		out << ['${names[i]} - bac ${g.tiers[i] + 1}', '${g.quest_value(i)}/${g.quest_target(i)} · thuong ${g.quest_reward(i)} xu']
+		out << ['${names[i]} - bậc ${g.tiers[i] + 1}', '${g.quest_value(i)}/${g.quest_target(i)} · thưởng ${g.quest_reward(i)} xu']
 	}
 	return out
 }
@@ -1021,14 +1032,14 @@ fn (mut g GameController) on_button(id string) {
 				i := id[3..].int() + g.shop_page * 8
 				n, price := g.plan_buy(i)
 				if n == 0 {
-					g.popup('Da toi da!', rgba(255, 220, 80, 255), 48)
+					g.popup('Đã tối đa!', rgba(255, 220, 80, 255), 48)
 				} else if g.coins >= price {
 					g.coins -= price
 					g.ups[i] += n
 					g.sfx('nang_cap')
 					g.save()
 				} else {
-					g.popup('Chua du xu!', rgba(255, 120, 120, 255), 48)
+					g.popup('Chưa đủ xu!', rgba(255, 120, 120, 255), 48)
 				}
 				g.refresh_labels()
 			} else if id.starts_with('skin') {
@@ -1045,7 +1056,7 @@ fn (mut g GameController) on_button(id string) {
 					g.place_ball()
 					g.sfx('win')
 				} else {
-					g.popup('Chua du xu!', rgba(255, 120, 120, 255), 48)
+					g.popup('Chưa đủ xu!', rgba(255, 120, 120, 255), 48)
 				}
 				g.save()
 				g.refresh_labels()
@@ -1063,7 +1074,7 @@ fn (mut g GameController) on_button(id string) {
 					g.reset_run()
 					g.sfx('win')
 				} else {
-					g.popup('Chua du xu!', rgba(255, 120, 120, 255), 48)
+					g.popup('Chưa đủ xu!', rgba(255, 120, 120, 255), 48)
 				}
 				g.save()
 				g.refresh_labels()
@@ -1120,6 +1131,7 @@ fn (mut g GameController) launch() {
 	g.state = st_roll
 	g.set_state(st_roll)
 	g.sfx('launch')
+	g.buzz('launch')
 	g.popup('${int(g.speed * 3.6)} km/h!', rgba(255, 255, 255, 255), 46)
 }
 
@@ -1182,6 +1194,7 @@ fn (mut g GameController) smash(mut e Ent) {
 	g.speed *= 1 - 0.045 / (1 + 0.07 * f32(g.ups[5]))
 	g.shake = 0.35
 	g.sfx('pow')
+	g.buzz(if g.combo >= 2 { 'combo' } else { 'pow' })
 	quiet := g.time - g.mark_time < 1.2 // dang hien chu ve dich
 	if g.combo < 2 && !quiet {
 		g.popup('POW!', rgba(255, 170, 40, 255), 72)
@@ -1350,7 +1363,7 @@ fn (mut g GameController) update_roll(dt f32) {
 				g.sfx('launch')
 				g.clear_popups()
 	g.mark_time = g.time
-	g.popup('BAY LEN!', rgba(160, 240, 190, 255), 50)
+	g.popup('BAY LÊN!', rgba(160, 240, 190, 255), 50)
 			}
 			continue
 		}
@@ -1363,7 +1376,7 @@ fn (mut g GameController) update_roll(dt f32) {
 					g.guard_n--
 					g.clear_popups()
 	g.mark_time = g.time
-	g.popup('DEN CHE CHO!', rgba(255, 220, 110, 255), 46)
+	g.popup('ĐÈN CHE CHỞ!', rgba(255, 220, 110, 255), 46)
 				}
 				g.sfx('bang')
 				g.smash(mut e)
@@ -1376,7 +1389,8 @@ fn (mut g GameController) update_roll(dt f32) {
 				g.lat_vel = if dx > 0 { f32(-4) } else { f32(4) }
 				g.shake = 0.5
 				g.sfx('bang')
-				g.popup('BANG! Cham lai', rgba(255, 130, 130, 255), 46)
+				g.buzz('pow')
+				g.popup('BĂNG! Chậm lại', rgba(255, 130, 130, 255), 46)
 				g.burst(core.vec3(e.x, 0.8, e.z), rgba(200, 205, 220, 255))
 			} else if g.speed > 2.2 {
 				g.smash(mut e)
@@ -1394,7 +1408,7 @@ fn (mut g GameController) update_roll(dt f32) {
 		g.sfx('nang_cap')
 		g.clear_popups()
 	g.mark_time = g.time
-	g.popup('HOI SUC!', rgba(140, 255, 180, 255), 62)
+	g.popup('HỒI SỨC!', rgba(140, 255, 180, 255), 62)
 	}
 	if g.speed <= 0.35 {
 		g.start_rush()
@@ -1421,7 +1435,7 @@ fn (mut g GameController) dash() {
 	g.sfx('launch')
 	g.clear_popups()
 	g.mark_time = g.time
-	g.popup('TANG TOC!', rgba(140, 225, 255, 255), 58)
+	g.popup('TĂNG TỐC!', rgba(140, 225, 255, 255), 58)
 }
 
 fn (mut g GameController) update_skills(dt f32) {
@@ -1585,6 +1599,7 @@ fn (mut g GameController) start_rush() {
 
 fn (mut g GameController) finish_rush() {
 	g.sfx('stop')
+	g.buzz('stop')
 	gained := int(f32(g.run_coins) * g.rush_mult)
 	g.coins += gained
 	g.total_coins += gained
@@ -1594,10 +1609,10 @@ fn (mut g GameController) finish_rush() {
 		g.best = d
 	}
 	g.save()
-	g.set_label('res_title', if g.rush_mult >= 2 { 'CHOT DEP!' } else { 'KET QUA' })
+	g.set_label('res_title', if g.rush_mult >= 2 { 'CHỐT ĐẸP!' } else { 'KẾT QUẢ' })
 	g.set_label('res_dist', '${d}m')
-	g.set_label('res_best', if is_best { '★ KY LUC MOI: ${g.best}m ★' } else { 'Ky luc: ${g.best}m' })
-	g.set_label('res_stats', '${g.leg} vach dich · pha ${g.smashed} · combo x${g.max_combo}')
+	g.set_label('res_best', if is_best { '★ KỶ LỤC MỚI: ${g.best}m ★' } else { 'Kỷ lục: ${g.best}m' })
+	g.set_label('res_stats', '${g.leg} vạch đích · phá ${g.smashed} · combo x${g.max_combo}')
 	g.set_label('res_coins', '+${gained} xu (x${g.rush_mult:.1f})')
 	g.set_state(st_result)
 	g.sfx('win')
@@ -1729,8 +1744,8 @@ fn (mut g GameController) update_camera(dt f32) {
 fn (mut g GameController) update_hud() {
 	if g.state == st_sling {
 		g.set_label('hud_dist', '0m')
-		g.set_label('hud_power', if g.power > 0.02 { 'LUC ${int(g.power * 100)}%' } else { '' })
-		g.set_label('hud_hint', if g.dragging { '' } else { 'Keo bong xuong de ban!' })
+		g.set_label('hud_power', if g.power > 0.02 { 'LỰC ${int(g.power * 100)}%' } else { '' })
+		g.set_label('hud_hint', if g.dragging { '' } else { 'Kéo bóng xuống để bắn!' })
 		g.set_label('hud_speed', '')
 		g.set_label('hud_combo', '')
 		if mut b := g.bars['hud_power_bar'] {
@@ -1763,7 +1778,7 @@ fn (mut g GameController) update_hud() {
 		}
 		if g.leg_shown != g.leg {
 			g.leg_shown = g.leg
-			g.set_label('hud_world', '${world_name(g.world)} · Dich ${finish_at(g.leg + 1)}m')
+			g.set_label('hud_world', '${world_name(g.world)} · Đích ${finish_at(g.leg + 1)}m')
 		}
 		if mut b := g.bars['hud_boost'] {
 			b.progress = math.min(g.speed / 24, f32(1))
@@ -1798,7 +1813,7 @@ pub fn (mut g GameController) update(dt f32) {
 			if mut b := g.bars['boot_bar'] {
 				b.progress = pct
 			}
-			g.set_label('boot_pct', 'Dang tai... ${int(pct * 100)}%')
+			g.set_label('boot_pct', 'Đang tải... ${int(pct * 100)}%')
 			if pct >= 1 {
 				g.set_state(st_home)
 			}

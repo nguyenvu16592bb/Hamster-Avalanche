@@ -205,36 +205,36 @@ fn (mut g GameController) build_ui() {
 	// Boot splash
 	mut boot := g.ui_group('boot')
 	g.add_panel(mut boot, 360, 640, 2600, 2600, rgba(30, 90, 160, 255), 0)
-	g.add_label(mut boot, '', 'HAMSTER TUYET', 360, 470, 76, white, 'center')
+	g.add_label(mut boot, '', 'HAMSTER TUYẾT', 360, 470, 76, white, 'center')
 	g.add_label(mut boot, '', 'Snow Hamster - Velo Engine', 360, 545, 34, rgba(200, 230, 255, 255), 'center')
 	g.add_bar(mut boot, 'boot_bar', 360, 660, 520, 42, yellow)
-	g.add_label(mut boot, 'boot_pct', 'Dang tai... 0%', 360, 730, 36, white, 'center')
+	g.add_label(mut boot, 'boot_pct', 'Đang tải... 0%', 360, 730, 36, white, 'center')
 
 	// Home / menu
 	mut home := g.ui_group('home')
 	g.add_label(mut home, '', 'HAMSTER', 360, 150, 92, white, 'center')
-	g.add_label(mut home, '', 'TUYET', 360, 238, 92, yellow, 'center')
-	g.add_label(mut home, 'home_world', 'Vung 1 - Ban Suong', 360, 320, 36, white, 'center')
-	g.add_label(mut home, 'home_best', 'Ky luc: 0m', 360, 372, 36, rgba(255, 240, 190, 255), 'center')
-	g.add_btn(mut home, 'play', '▶  CHOI', 360, 1010, 420, 130, green, 58)
-	g.add_btn(mut home, 'go_shop', 'Nang cap', 150, 1150, 250, 92, orange, 36)
+	g.add_label(mut home, '', 'TUYẾT', 360, 238, 92, yellow, 'center')
+	g.add_label(mut home, 'home_world', 'Vùng 1 - Bản Sương', 360, 320, 36, white, 'center')
+	g.add_label(mut home, 'home_best', 'Kỷ lục: 0m', 360, 372, 36, rgba(255, 240, 190, 255), 'center')
+	g.add_btn(mut home, 'play', '▶  CHƠI', 360, 1010, 420, 130, green, 58)
+	g.add_btn(mut home, 'go_shop', 'Nâng cấp', 150, 1150, 250, 92, orange, 36)
 	g.add_btn(mut home, 'go_skins', 'Skin', 395, 1150, 200, 92, blue, 36)
 	g.add_btn(mut home, 'go_worlds', 'World', 595, 1150, 190, 92, rgba(140, 90, 220, 255), 36)
-	g.add_btn(mut home, 'go_quests', 'Nhiem vu', 150, 70, 250, 84, rgba(230, 120, 60, 255), 34)
+	g.add_btn(mut home, 'go_quests', 'Nhiệm vụ', 150, 70, 250, 84, rgba(230, 120, 60, 255), 34)
 	g.add_btn(mut home, 'go_settings', '⚙', 650, 185, 100, 84, dark, 44)
-	g.add_label(mut home, '', 'Keo bong xuong na - tha de phong!', 360, 920, 32, white, 'center')
+	g.add_label(mut home, '', 'Kéo bóng xuống ná - thả để phóng!', 360, 920, 32, white, 'center')
 
 	// In-run HUD (sling + rolling)
 	mut hud := g.ui_group('hud')
 	g.add_label(mut hud, 'hud_dist', '0m', 360, 84, 72, white, 'center')
-	g.add_label(mut hud, 'hud_world', 'Vung 1 - Ban Suong · Dich 60m', 360, 142, 30, white, 'center')
+	g.add_label(mut hud, 'hud_world', 'Vùng 1 - Bản Sương · Đích 60m', 360, 142, 30, white, 'center')
 	g.add_bar(mut hud, 'hud_progress', 360, 192, 560, 30, yellow)
 	g.add_bar(mut hud, 'hud_boost', 360, 232, 560, 20, orange)
 	g.add_label(mut hud, 'hud_power', '', 360, 300, 54, yellow, 'center')
 	g.add_bar(mut hud, 'hud_power_bar', 360, 352, 520, 40, red)
 	g.add_label(mut hud, 'hud_combo', '', 360, 430, 52, rgba(255, 160, 40, 255), 'center')
 	g.add_label(mut hud, 'hud_speed', '0 km/h', 360, 1215, 44, white, 'center')
-	g.add_label(mut hud, 'hud_hint', 'Keo bong xuong de ban!', 360, 1120, 44, white, 'center')
+	g.add_label(mut hud, 'hud_hint', 'Kéo bóng xuống để bắn!', 360, 1120, 44, white, 'center')
 	g.add_btn(mut hud, 'pause', '❚❚', 70, 80, 96, 84, dark, 36)
 	g.add_btn(mut hud, 'sound', '♪', 70, 300, 96, 84, dark, 38)
 
@@ -246,28 +246,28 @@ fn (mut g GameController) build_ui() {
 	// Coin Rush
 	mut rush := g.ui_group('rush')
 	g.add_panel(mut rush, 360, 640, 2600, 2600, rgba(10, 25, 60, 120), 0)
-	g.add_label(mut rush, '', 'CHOT XU!', 360, 380, 72, yellow, 'center')
+	g.add_label(mut rush, '', 'CHỐT XU!', 360, 380, 72, yellow, 'center')
 	g.add_label(mut rush, 'rush_coins', 'Xu: 0', 360, 470, 48, white, 'center')
 	g.add_bar(mut rush, 'rush_bar', 360, 590, 560, 64, green)
 	g.add_label(mut rush, 'rush_mult', 'x1.0', 360, 700, 84, white, 'center')
-	g.add_btn(mut rush, 'stop', 'CHOT', 360, 880, 420, 140, red, 64)
-	g.add_label(mut rush, '', 'Bam CHOT (hoac Space) de chot he so nhan', 360, 1010, 30, white, 'center')
+	g.add_btn(mut rush, 'stop', 'CHỐT', 360, 880, 420, 140, red, 64)
+	g.add_label(mut rush, '', 'Bấm CHỐT (hoặc Space) để chốt hệ số nhân', 360, 1010, 30, white, 'center')
 
 	// Result
 	mut res := g.ui_group('result')
 	g.add_panel(mut res, 360, 620, 620, 760, panel_c, 48)
-	g.add_label(mut res, 'res_title', 'CHOT DEP!', 360, 330, 60, yellow, 'center')
+	g.add_label(mut res, 'res_title', 'CHỐT ĐẸP!', 360, 330, 60, yellow, 'center')
 	g.add_label(mut res, 'res_dist', '31m', 360, 440, 84, white, 'center')
-	g.add_label(mut res, 'res_best', 'Ky luc: 31m', 360, 530, 40, rgba(255, 240, 190, 255), 'center')
-	g.add_label(mut res, 'res_stats', '2 smashed · 2x combo', 360, 605, 38, white, 'center')
+	g.add_label(mut res, 'res_best', 'Kỷ lục: 31m', 360, 530, 40, rgba(255, 240, 190, 255), 'center')
+	g.add_label(mut res, 'res_stats', '2 vật bị phá · combo x2', 360, 605, 38, white, 'center')
 	g.add_label(mut res, 'res_coins', '+26 xu', 360, 685, 56, yellow, 'center')
-	g.add_btn(mut res, 'again', 'BAN TIEP', 360, 800, 460, 110, green, 44)
-	g.add_btn(mut res, 'res_home', 'Trang chu', 360, 930, 340, 92, blue, 38)
+	g.add_btn(mut res, 'again', 'BẮN TIẾP', 360, 800, 460, 110, green, 44)
+	g.add_btn(mut res, 'res_home', 'Trang chủ', 360, 930, 340, 92, blue, 38)
 
 	// Shop / upgrades
 	mut shop := g.ui_group('shop')
 	g.add_panel(mut shop, 360, 670, 680, 1060, panel_c, 44)
-	g.add_label(mut shop, '', 'NANG CAP', 360, 150, 60, yellow, 'center')
+	g.add_label(mut shop, '', 'NÂNG CẤP', 360, 150, 60, yellow, 'center')
 	for i in 0 .. 8 {
 		y := f32(248 + i * 104)
 		g.add_label(mut shop, 'up_name${i}', '', 60, y - 20, 31, white, 'left')
@@ -275,64 +275,64 @@ fn (mut g GameController) build_ui() {
 		g.add_label(mut shop, 'up_desc${i}', '', 60, y + 20, 27, rgba(190, 220, 255, 255), 'left')
 		g.add_btn(mut shop, 'buy${i}', '', 560, y, 230, 84, orange, 31)
 	}
-	g.add_btn(mut shop, 'shop_back', '← Quay lai', 140, 1125, 210, 92, blue, 32)
+	g.add_btn(mut shop, 'shop_back', '← Quay lại', 140, 1125, 210, 92, blue, 32)
 	g.add_btn(mut shop, 'page', 'Trang 1/2', 360, 1125, 210, 92, rgba(60, 160, 120, 255), 32)
 	g.add_btn(mut shop, 'mode', 'Mua x1', 580, 1125, 210, 92, rgba(140, 90, 220, 255), 32)
 
 	// Skins
 	mut skins := g.ui_group('skins')
 	g.add_panel(mut skins, 360, 670, 680, 1060, panel_c, 44)
-	g.add_label(mut skins, '', 'SKIN BONG', 360, 150, 60, yellow, 'center')
-	skin_names := ['Co dien', 'Hong', 'Bang', 'Vang', 'Tim', 'Bac ha']
+	g.add_label(mut skins, '', 'SKIN BÓNG', 360, 150, 60, yellow, 'center')
+	skin_names := ['Cổ điển', 'Hồng', 'Băng', 'Vàng', 'Tím', 'Bạc hà']
 	for i in 0 .. 6 {
 		x := f32(185 + (i % 2) * 350)
 		y := f32(330 + (i / 2) * 230)
 		g.add_btn(mut skins, 'skin${i}', skin_names[i], x, y, 300, 170, blue, 38)
 	}
-	g.add_btn(mut skins, 'skins_back', '← Quay lai', 360, 1120, 340, 96, blue, 38)
+	g.add_btn(mut skins, 'skins_back', '← Quay lại', 360, 1120, 340, 96, blue, 38)
 
 	// Worlds
 	mut worlds := g.ui_group('worlds')
 	g.add_panel(mut worlds, 360, 670, 680, 1060, panel_c, 44)
-	g.add_label(mut worlds, '', 'CHON WORLD', 360, 150, 60, yellow, 'center')
-	world_names := ['Vung 1\nBan Suong', 'Vung 2\nRung Man', 'Vung 3\nDem Cuc Quang']
+	g.add_label(mut worlds, '', 'CHỌN WORLD', 360, 150, 60, yellow, 'center')
+	world_names := ['Vùng 1\nBản Sương', 'Vùng 2\nRừng Mận', 'Vùng 3\nĐêm Cực Quang']
 	for i in 0 .. 3 {
 		y := f32(360 + i * 250)
 		g.add_btn(mut worlds, 'world${i}', world_names[i], 360, y, 560, 200, blue, 42)
 	}
-	g.add_btn(mut worlds, 'worlds_back', '← Quay lai', 360, 1120, 340, 96, blue, 38)
+	g.add_btn(mut worlds, 'worlds_back', '← Quay lại', 360, 1120, 340, 96, blue, 38)
 
 	// Quests / achievements
 	mut quests := g.ui_group('quests')
 	g.add_panel(mut quests, 360, 670, 680, 1060, panel_c, 44)
-	g.add_label(mut quests, '', 'NHIEM VU', 360, 150, 60, yellow, 'center')
+	g.add_label(mut quests, '', 'NHIỆM VỤ', 360, 150, 60, yellow, 'center')
 	for i in 0 .. 4 {
 		y := f32(320 + i * 185)
 		g.add_label(mut quests, 'quest_text${i}', '', 80, y - 30, 36, white, 'left')
 		g.add_label(mut quests, 'quest_prog${i}', '', 80, y + 28, 32, rgba(190, 220, 255, 255), 'left')
-		g.add_btn(mut quests, 'claim${i}', 'Nhan', 560, y, 210, 96, green, 38)
+		g.add_btn(mut quests, 'claim${i}', 'Nhận', 560, y, 210, 96, green, 38)
 	}
-	g.add_btn(mut quests, 'quests_back', '← Quay lai', 360, 1120, 340, 96, blue, 38)
+	g.add_btn(mut quests, 'quests_back', '← Quay lại', 360, 1120, 340, 96, blue, 38)
 
 	// Settings
 	mut settings := g.ui_group('settings')
 	g.add_panel(mut settings, 360, 670, 680, 1060, panel_c, 44)
-	g.add_label(mut settings, '', 'CAI DAT', 360, 150, 60, yellow, 'center')
-	g.add_btn(mut settings, 'set_sound', 'Am thanh: Bat', 360, 320, 520, 100, blue, 42)
-	g.add_btn(mut settings, 'set_music', 'Nhac nen: Bat', 360, 438, 520, 100, blue, 42)
-	g.add_btn(mut settings, 'set_vibrate', 'Rung: Bat', 360, 556, 520, 100, blue, 42)
-	g.add_btn(mut settings, 'set_quality', 'Chat luong: Thap', 360, 674, 520, 100, blue, 42)
-	g.add_btn(mut settings, 'set_fx', 'Hieu ung: Bat', 360, 792, 520, 100, blue, 42)
-	g.add_label(mut settings, '', 'Hamster Tuyet - ban Velo Engine\nKeo bong xuong na, tha de phong.\nThap: nhe cho may yeu. Cao: bong do that.\nGiu keo de lai. Vuot len: nhay. Cham: tang toc.', 360, 940, 30, rgba(200, 225, 255, 255), 'center')
-	g.add_btn(mut settings, 'settings_back', '← Quay lai', 360, 1120, 340, 96, blue, 38)
+	g.add_label(mut settings, '', 'CÀI ĐẶT', 360, 150, 60, yellow, 'center')
+	g.add_btn(mut settings, 'set_sound', 'Âm thanh: Bật', 360, 320, 520, 100, blue, 42)
+	g.add_btn(mut settings, 'set_music', 'Nhạc nền: Bật', 360, 438, 520, 100, blue, 42)
+	g.add_btn(mut settings, 'set_vibrate', 'Rung: Bật', 360, 556, 520, 100, blue, 42)
+	g.add_btn(mut settings, 'set_quality', 'Chất lượng: Thấp', 360, 674, 520, 100, blue, 42)
+	g.add_btn(mut settings, 'set_fx', 'Hiệu ứng: Bật', 360, 792, 520, 100, blue, 42)
+	g.add_label(mut settings, '', 'Hamster Tuyết - bản Velo Engine\nKéo bóng xuống ná, thả để phóng.\nThấp: nhẹ cho máy yếu. Cao: bóng đổ thật.\nGiữ kéo để lái. Vuốt lên: nhảy. Chạm: tăng tốc.', 360, 940, 30, rgba(200, 225, 255, 255), 'center')
+	g.add_btn(mut settings, 'settings_back', '← Quay lại', 360, 1120, 340, 96, blue, 38)
 
 	// Pause overlay
 	mut pause := g.ui_group('pause')
 	g.add_panel(mut pause, 360, 640, 2600, 2600, rgba(8, 20, 48, 170), 0)
-	g.add_label(mut pause, '', 'TAM DUNG', 360, 400, 68, white, 'center')
-	g.add_btn(mut pause, 'resume', 'Tiep tuc', 360, 560, 440, 110, green, 46)
-	g.add_btn(mut pause, 'restart', 'Choi lai', 360, 720, 440, 110, orange, 46)
-	g.add_btn(mut pause, 'pause_home', 'Trang chu', 360, 880, 440, 110, blue, 46)
+	g.add_label(mut pause, '', 'TẠM DỪNG', 360, 400, 68, white, 'center')
+	g.add_btn(mut pause, 'resume', 'Tiếp tục', 360, 560, 440, 110, green, 46)
+	g.add_btn(mut pause, 'restart', 'Chơi lại', 360, 720, 440, 110, orange, 46)
+	g.add_btn(mut pause, 'pause_home', 'Trang chủ', 360, 880, 440, 110, blue, 46)
 
 	g.ui_group('popups')
 }

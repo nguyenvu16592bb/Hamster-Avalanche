@@ -4,18 +4,30 @@ GFX pass (local, not pushed):
 - Light post-process overlay (2D canvas, pointer-events:none, no shaders):
   vignette, per-world color grade, sun/moon glow, aurora bands (world 3),
   speed streaks when rolling fast, POW flash on smash. Toggled by the
-  in-game "Hieu ung" setting (hs_fx in the save); quality tier (hs_quality)
+  in-game "Hiệu ứng" setting (hs_fx in the save); quality tier (hs_quality)
   also caps devicePixelRatio (Low 1.25 / High 2) before the game boots.
 - MOSS image slots: if ../assets-moss/ (or ./assets-moss/) contains
   sky.* / snow.* / wood.* (png/jpg/webp), they are downscaled and embedded
   as soft-light texture overlays. Missing files = plain gradient fallback,
   build never breaks.
 """
-import base64, glob, io, json, os
+import base64, glob, io, json, os, re, sys
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 webgl = os.path.join(root, 'build/webgl')
 js = open(glob.glob(os.path.join(webgl, 'game.*.js'))[0], encoding='utf-8').read()
+
+# --- Haptics (restored from v3; GFX branch had only the Rung toggle) -------
+# GameController.buzz(kind) in game.v is a no-op hook; replace its body in
+# the built JS with a call into window.__hsBuzz (defined below), which calls
+# navigator.vibrate and honours the Rung setting (this.vibrate_on/hs_vibrate).
+buzz_re = re.compile(r"buzz\(([A-Za-z_$][\w$]*)\)\{[^{}]*\}")
+js, n_buzz = buzz_re.subn(
+    r"buzz(\1){window.__hsBuzz&&window.__hsBuzz(\1,this.vibrate_on)}", js)
+if n_buzz != 1:
+    sys.exit(f'pack-1file: buzz patch expected exactly 1 match, got {n_buzz} '
+             '(game.v buzz() changed? update the patch, do not ship silent no-vibrate)')
+print('pack-1file: buzz -> navigator.vibrate patch applied (1 site)')
 assets = {}
 for path in glob.glob(os.path.join(webgl, 'assets/**/*'), recursive=True):
     if os.path.isfile(path):
@@ -58,7 +70,7 @@ html = '''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Hamster Tuyet</title>
+<title>Hamster Tuyết</title>
 <style>
 html,body{margin:0;height:100%;background:#87c8f5;overflow:hidden}
 #velo-canvas{display:none;position:fixed;inset:0;width:100vw;height:100dvh;outline:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -78,8 +90,19 @@ html,body{margin:0;height:100%;background:#87c8f5;overflow:hidden}
 <div class="moss" id="moss-snow"></div>
 <div class="moss" id="moss-wood"></div>
 <canvas id="fx"></canvas>
-<div id="velo-loading"><div>HAMSTER TUYET</div><div id="velo-bar"><div id="velo-progress"></div></div><div style="font-size:15px">Dang tai...</div></div>
+<div id="velo-loading"><div>HAMSTER TUYẾT</div><div id="velo-bar"><div id="velo-progress"></div></div><div style="font-size:15px">Đang tải...</div></div>
 <script>
+// Haptics shim: game.v buzz(kind) is patched to call this (see above).
+// `on` is the in-game Rung setting (hs_vibrate); off means no vibration.
+window.__hsBuzzCalls = [];
+window.__hsBuzz = (kind, on) => {
+  const patterns = {pow: [35], combo: [30, 40, 70], launch: [25], stop: [70, 50, 70]};
+  const pattern = patterns[kind] || [30];
+  window.__hsBuzzCalls.push({kind, on: !!on, pattern});
+  if (window.__hsBuzzCalls.length > 100) window.__hsBuzzCalls.shift();
+  if (!on) return;
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+};
 const __assets = __ASSETS__;
 const __moss = __MOSS__;
 // ---- save peek (quality / fx / world) + DPR cap by tier, before the game boots

@@ -56,13 +56,17 @@ Button/Label/ProgressBar`, `audio.AudioSource`, `scene.store` lưu localStorage,
 
 ## Build lại
 
-Cần V compiler + Node (engine ở `~/workspace/.velo-check/velo`, CLI đã build sẵn ở `tools/velo`):
+Cần V compiler (`v`) + Node.js trên PATH (hai thứ này nằm NGOÀI zip) và Python 3 + Pillow
+cho pack MOSS. Engine + CLI nằm trong zip: `../engine/velo` và `../tools/velo`
+(chạy từ thư mục gốc của zip đã giải nén):
 
 ```bash
-cd ~/workspace/hamster-velo
-VELO_HOME=~/workspace/.velo-check/velo PATH=~/workspace/.velo-check/v:$PATH ./tools/velo build webgl --release
-python3 scripts/pack-1file.py   # -> hamster-tuyet-1file.html
-node tests/play-test.mjs
+cd project
+VELO_HOME=$PWD/../engine/velo ../tools/velo build webgl --release
+python3 scripts/pack-1file.py   # -> hamster-tuyet-1file.html (gồm ảnh MOSS ở ../assets-moss/)
+node tests/play-test.mjs        # chơi thật headless + audit khổ màn hình
+node tests/dau-audit.mjs        # Home/Cài đặt/Nâng cấp/Nhiệm vụ ở 360/390/412
+node tests/vibrate-test.mjs     # rung thật (navigator.vibrate) + tắt Rung thì im
 ```
 
 `velo build webgl` dịch mã V sang JavaScript chạy trên WebGL runtime TypeScript của
@@ -72,11 +76,12 @@ Desktop/Android/iOS: `velo run`, `velo build android`... theo README của engin
 
 ## Gói Android
 
-`android/` chứa mã nguồn vỏ Android (WebView chạy `hamster-tuyet-1file.html`, không cần mạng), `build-apk.sh`,
-khoá ký `hamster-tuyet.jks` và mật khẩu trong `mat-khau-khoa.txt`. Giữ kín hai file này: bản cập nhật sau
-phải ký bằng đúng khoá đó. Tăng `versionCode` trong `AndroidManifest.xml` mỗi lần cập nhật.
+`android/` chứa mã nguồn vỏ Android (WebView chạy `hamster-tuyet-1file.html`, không cần mạng) và
+`build-apk.sh`. **Zip này KHÔNG chứa khóa ký `hamster-tuyet.jks` hay mật khẩu** (đã loại khi copy);
+muốn build APK ký như bản cũ phải dùng khóa gốc giữ riêng. Tăng `versionCode` trong
+`AndroidManifest.xml` mỗi lần cập nhật.
 
-## Bản đồ họa GFX (2026-12-25, đã đẩy GitHub Pages)
+## Bản GFX local (2026-12-25, chưa đẩy GitHub)
 
 - Cài đặt có **Chất lượng Thấp/Cao** (mặc định Thấp cho máy yếu, save cũ giữ nguyên)
   và **Hiệu ứng Bật/Tắt**, lưu trong save (`hs_quality`/`hs_fx`).
@@ -85,10 +90,21 @@ phải ký bằng đúng khoá đó. Tăng `versionCode` trong `AndroidManifest.
 - Post-process nhẹ trong bản 1-file (overlay 2D, không shader nặng): vignette,
   color grade theo world, glow mặt trời/trăng, cực quang world 3, vệt tốc độ, flash POW.
   Trong engine: tuyết rơi Particles3D, fog theo tier, blob shadow, emissive/rim xu + đèn.
-- Ảnh MOSS (trời cực quang, texture tuyết/gỗ) đã nhúng sẵn trong `index.html` bản 1-file
-  (soft-light); đặt `sky.*`/`snow.*`/`wood.*` vào `../assets-moss/` rồi chạy lại
-  `scripts/pack-1file.py` để đóng gói lại; không có thì fallback gradient.
+- Ảnh MOSS: đặt `sky.*`/`snow.*`/`wood.*` vào `../assets-moss/` (hoặc `assets-moss/raw/`)
+  rồi chạy lại `scripts/pack-1file.py` — tự nén/nhúng soft-light; không có thì fallback gradient.
 - Build bản này cần engine có Skybox3D/shadow map: dùng bản copy
   `~/workspace/hamster-gfx/engine/velo` + CLI `~/workspace/hamster-gfx/tools/velo`
   (engine `~/.velo-check` cũ thiếu Skybox3D, build sẽ lỗi). Bản copy này KHÔNG chứa
   khóa ký Android (`.jks`/mật khẩu đã loại khi copy).
+
+
+## Bản GFX + dấu + rung (2026-12-25 tối, đã đẩy GitHub Pages)
+
+Hợp nhất UI tiếng Việt có dấu của bản v3 (sáng 25/12) vào bản đồ họa GFX
+(MOSS + post-process + Chất lượng Thấp/Cao + Hiệu ứng + model nhẹ + nhạc + save
+giữ nguyên; diff so với GFX chỉ là chuỗi chữ + buzz). Phát hiện khi hợp nhất:
+bản GFX/live chỉ có nút Rung bật/tắt, hàm `buzz()`/`navigator.vibrate` của v3
+đã mất — bản này khôi phục đủ: phóng [25], POW [35], combo [30,40,70],
+CHỐT [70,50,70], tắt Rung (`hs_vibrate`) thì không rung.
+Kiểm headless: play-test 32/32, dau-audit 360/390/412 33/33, vibrate 7/7,
+0 pageerror. Chưa kiểm SPARK 20 thật, chưa đẩy GitHub/Pages.

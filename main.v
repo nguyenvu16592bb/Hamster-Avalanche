@@ -5,14 +5,14 @@ import velo.app
 import velo.core
 import velo.render3d
 
-// Hamster Tuyet (Snow Hamster) — a slingshot snowball game written for the Velo engine.
+// Hamster Tuyết (Snow Hamster) — a slingshot snowball game written for the Velo engine.
 // Drag the hamster ball back in the sling, release to launch, steer left/right while it
 // rolls downhill smashing snowmen and fences for coins, then STOP the Coin Rush wheel.
 //   velo run webgl     (browser / phone)
 //   velo build webgl   (build/webgl — upload as is)
 fn main() {
 	mut game := app.new(
-		title:      'Hamster Tuyet'
+		title:      'Hamster Tuyết'
 		assets_dir: os.join_path(os.dir(@FILE), 'assets')
 		scene:      'scenes/main.scene'
 		width:      720
