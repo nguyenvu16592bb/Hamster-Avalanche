@@ -75,3 +75,20 @@ Desktop/Android/iOS: `velo run`, `velo build android`... theo README của engin
 `android/` chứa mã nguồn vỏ Android (WebView chạy `hamster-tuyet-1file.html`, không cần mạng), `build-apk.sh`,
 khoá ký `hamster-tuyet.jks` và mật khẩu trong `mat-khau-khoa.txt`. Giữ kín hai file này: bản cập nhật sau
 phải ký bằng đúng khoá đó. Tăng `versionCode` trong `AndroidManifest.xml` mỗi lần cập nhật.
+
+## Bản đồ họa GFX (2026-12-25, đã đẩy GitHub Pages)
+
+- Cài đặt có **Chất lượng Thấp/Cao** (mặc định Thấp cho máy yếu, save cũ giữ nguyên)
+  và **Hiệu ứng Bật/Tắt**, lưu trong save (`hs_quality`/`hs_fx`).
+  Thấp: tắt shadow map (dùng blob shadow), spawn/culling gần hơn, LOD ẩn hàng rào/cây xa,
+  fog đậm hơn, DPR cap 1.25. Cao: shadow map 1024, tầm xa đầy đủ, DPR cap 2.
+- Post-process nhẹ trong bản 1-file (overlay 2D, không shader nặng): vignette,
+  color grade theo world, glow mặt trời/trăng, cực quang world 3, vệt tốc độ, flash POW.
+  Trong engine: tuyết rơi Particles3D, fog theo tier, blob shadow, emissive/rim xu + đèn.
+- Ảnh MOSS (trời cực quang, texture tuyết/gỗ) đã nhúng sẵn trong `index.html` bản 1-file
+  (soft-light); đặt `sky.*`/`snow.*`/`wood.*` vào `../assets-moss/` rồi chạy lại
+  `scripts/pack-1file.py` để đóng gói lại; không có thì fallback gradient.
+- Build bản này cần engine có Skybox3D/shadow map: dùng bản copy
+  `~/workspace/hamster-gfx/engine/velo` + CLI `~/workspace/hamster-gfx/tools/velo`
+  (engine `~/.velo-check` cũ thiếu Skybox3D, build sẽ lỗi). Bản copy này KHÔNG chứa
+  khóa ký Android (`.jks`/mật khẩu đã loại khi copy).

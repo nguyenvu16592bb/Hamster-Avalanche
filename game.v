@@ -101,7 +101,11 @@ pub mut:
 	total_coins int
 	sound_on   bool = true
 	vibrate_on bool = true
-	quality    int = 1 // 1 high, 0 low
+	quality    int // 1 high, 0 low (mac dinh Thap cho may yeu; save cu giu nguyen)
+	fx_on      bool = true // hieu ung overlay/tuyet/glow, tat duoc trong Cai dat
+	snow_node  &core.Node = unsafe { nil }
+	snow_fx    &render3d.Particles3D = unsafe { nil }
+	cull_t     f32
 	// run state
 	dist       f32
 	ball_x     f32
@@ -182,7 +186,20 @@ fn (mut g GameController) start() {
 		g.trail_segs << n
 	}
 	for _ in 0 .. 6 {
-		g.guards << g.put(mut g.world_node, 'Guard', 'guard', core.vec3(0, 0, 0), 0, 1.3)
+		mut gd := g.put(mut g.world_node, 'Guard', 'guard', core.vec3(0, 0, 0), 0, 1.3)
+		if mut r := gd.get_component[render3d.MeshRenderer3D]() {
+			r.emissive = rgba(140, 70, 10, 255)
+			r.rim = 0.7
+		}
+		// glow gia: disc additive quanh den (1 draw/den, toi da 6)
+		mut glow := mesh(mut gd, 'Glow', 'disc', core.vec3(0, 0, 0), core.vec3(0.85, 0.85, 0.85), core.vec3(90, 0, 0), rgba(255, 170, 60, 46))
+		if mut r := glow.get_component[render3d.MeshRenderer3D]() {
+			r.blend = 'additive'
+			r.unlit = true
+			r.cast_shadow = false
+			r.double_sided = true
+		}
+		g.guards << gd
 	}
 	g.spark_node = group(mut g.world_node, 'Spark', core.vec3(0, 0, 0))
 	g.spark = g.spark_node.add_component(&render3d.Particles3D{
@@ -195,6 +212,14 @@ fn (mut g GameController) start() {
 		size_end:   0.04
 		spin:       200
 	})
+	// tuyet roi (Particles3D preset snow, di theo bong trong update_camera)
+	g.snow_node = group(mut g.world_node, 'SnowFx', core.vec3(0, 0, 0))
+	g.snow_fx = g.snow_node.add_component(&render3d.Particles3D{
+		preset:        'snow'
+		rate:          14
+		max_particles: 160
+	})
+	g.apply_fx()
 	g.reset_run()
 	g.set_state(st_boot)
 }
@@ -221,7 +246,8 @@ fn (mut g GameController) load_save() {
 	g.music_on = st.get_bool('hs_music', true)
 	g.sound_on = st.get_bool('hs_sound', true)
 	g.vibrate_on = st.get_bool('hs_vibrate', true)
-	g.quality = st.get_int('hs_quality', 1)
+	g.quality = st.get_int('hs_quality', 0)
+	g.fx_on = st.get_bool('hs_fx', true)
 }
 
 fn (mut g GameController) save() {
@@ -246,6 +272,7 @@ fn (mut g GameController) save() {
 	st.set_bool('hs_sound', g.sound_on)
 	st.set_bool('hs_vibrate', g.vibrate_on)
 	st.set_int('hs_quality', g.quality)
+	st.set_bool('hs_fx', g.fx_on)
 	st.save() or {}
 }
 
@@ -364,7 +391,7 @@ fn (mut g GameController) build_track() {
 	})
 	ground.add_component(&render3d.MeshRenderer3D{
 		mesh:      'grid'
-		grid_cells: 80
+		grid_cells: if g.quality == 1 { 36 } else { 24 }
 		color:     p.ground
 		pattern:   'noise'
 	})
@@ -377,7 +404,7 @@ fn (mut g GameController) build_track() {
 	})
 	track.add_component(&render3d.MeshRenderer3D{
 		mesh:      'grid'
-		grid_cells: 60
+		grid_cells: 4 // track khong pattern: grid day chi ton tri (60x60x2=7200 -> 32)
 		color:     p.track
 	})
 	g.world_node.add_child(mut track)
@@ -389,6 +416,8 @@ fn (mut g GameController) build_track() {
 		env.fog_color = p.fog
 		env.ground = p.ground
 		env.ambient = p.ambient
+		// suong mu xa: tier Thap dam hon de che pop-in khi culling gan hon
+		env.fog_density = if g.quality == 1 { f32(0.0062) } else { f32(0.0085) }
 	}
 	if n := g.scene().find('Sky') {
 		if mut sky := n.get_component[render3d.Skybox3D]() {
@@ -401,6 +430,11 @@ fn (mut g GameController) build_track() {
 	if n := g.scene().find('Sun') {
 		if mut sun := n.get_component[render3d.DirectionalLight3D]() {
 			sun.intensity = p.sun
+			// shadow map 2048 moi frame rat nang tren may yeu: Thap tat (dung blob shadow),
+			// Cao 1024/38m thay 2048/45m
+			sun.shadows = g.quality == 1
+			sun.shadow_resolution = 1024
+			sun.shadow_distance = 38
 		}
 	}
 	// dai cuc quang cua vung dem: nut rieng di theo bong
@@ -439,13 +473,13 @@ fn finish_at(n int) int {
 }
 
 fn (mut g GameController) spawn_marks() {
-	for f32(finish_at(g.leg_built + 1)) < g.ball_z + 105 {
+	for f32(finish_at(g.leg_built + 1)) < g.ball_z + g.view_ahead() {
 		g.leg_built++
 		z := f32(finish_at(g.leg_built))
 		n := g.put(mut g.world_node, 'Finish', 'finish', core.vec3(0, 0, z), 0, 1)
 		g.ents << Ent{ node: n, kind: ent_deco, x: 0, z: z, r: 0 }
 	}
-	if !g.rec_built && g.best > 12 && f32(g.best) < g.ball_z + 105 {
+	if !g.rec_built && g.best > 12 && f32(g.best) < g.ball_z + g.view_ahead() {
 		g.rec_built = true
 		n := g.put(mut g.world_node, 'Record', 'record', core.vec3(0, 0, f32(g.best)), 0, 1)
 		g.ents << Ent{ node: n, kind: ent_deco, x: 0, z: f32(g.best), r: 0 }
@@ -489,7 +523,7 @@ fn (mut g GameController) cross_marks() {
 
 fn (mut g GameController) spawn_ahead() {
 	g.spawn_marks()
-	for g.spawn_z < g.ball_z + 105 {
+	for g.spawn_z < g.ball_z + g.view_ahead() {
 		z := g.spawn_z
 		g.spawn_z += 6
 		// side decoration: houses, trees, fences, mountains, cable cars
@@ -584,7 +618,7 @@ fn (mut g GameController) spawn_ahead() {
 	// recycle behind the ball
 	mut alive := []Ent{}
 	for mut e in g.ents {
-		if e.z < g.ball_z - 30 {
+		if e.z < g.ball_z - if g.quality == 1 { f32(30) } else { f32(18) } {
 			e.node.destroy()
 		} else {
 			alive << e
@@ -844,6 +878,7 @@ fn (mut g GameController) refresh_labels() {
 	g.set_btn_text('set_sound', if g.sound_on { 'Am thanh: Bat' } else { 'Am thanh: Tat' })
 	g.set_btn_text('set_vibrate', if g.vibrate_on { 'Rung: Bat' } else { 'Rung: Tat' })
 	g.set_btn_text('set_quality', if g.quality == 1 { 'Chat luong: Cao' } else { 'Chat luong: Thap' })
+	g.set_btn_text('set_fx', if g.fx_on { 'Hieu ung: Bat' } else { 'Hieu ung: Tat' })
 	g.set_btn_text('sound', if g.sound_on { '♪' } else { '✕' })
 }
 
@@ -971,6 +1006,14 @@ fn (mut g GameController) on_button(id string) {
 		'set_quality' {
 			g.quality = if g.quality == 1 { 0 } else { 1 }
 			g.save()
+			g.build_track() // ap fog/shadow/grid theo tier ngay
+			g.apply_fx()
+			g.refresh_labels()
+		}
+		'set_fx' {
+			g.fx_on = !g.fx_on
+			g.save()
+			g.apply_fx()
 			g.refresh_labels()
 		}
 		else {
@@ -1095,7 +1138,7 @@ fn (mut g GameController) burst(p core.Vec3, color core.Color) {
 		color_start: color
 		color_alt:   rgba(255, 255, 255, 255)
 		gravity:     core.vec3(0, -6, 0)
-		burst:       42
+		burst:       28
 	})
 	g.world_node.add_child(mut n)
 	g.ents << Ent{ node: n, kind: ent_deco, x: p.x, z: p.z + 6, r: 0 }
@@ -1492,7 +1535,7 @@ fn (mut g GameController) update_trail() {
 	tier := if g.fever_t > 0 { 4 } else { math.min(lvl / 10, 4) }
 	on := g.state == st_roll || g.state == st_rush
 	cols := trail_colors(tier)
-	count := math.min(12 + lvl / 2, 34)
+	count := math.min(12 + lvl / 2, if g.quality == 1 { 34 } else { 16 })
 	mut width := g.ball_radius() * (0.34 + soft(lvl, 0.36, 20))
 	if g.dash_t > 0 || g.fever_t > 0 {
 		width *= 1.4
@@ -1597,6 +1640,45 @@ fn (mut g GameController) update_sling(dt f32) {
 	g.ball_z = -g.power * 2.6
 	g.place_ball()
 	g.place_dots()
+}
+
+// view_ahead: tam spawn truoc bong theo tier (Thap spawn gan hon = it node/tri hon).
+fn (g &GameController) view_ahead() f32 {
+	return if g.quality == 1 { f32(105) } else { f32(74) }
+}
+
+// apply_fx: tuyet roi theo tier + cong tac hieu ung.
+fn (mut g GameController) apply_fx() {
+	if g.snow_fx != unsafe { nil } {
+		g.snow_fx.emitting = g.fx_on
+		g.snow_fx.rate = if g.quality == 1 { f32(34) } else { f32(14) }
+		g.snow_fx.max_particles = if g.quality == 1 { 320 } else { 160 }
+	}
+	if g.snow_node != unsafe { nil } {
+		g.snow_node.active = g.fx_on
+	}
+}
+
+// update_culling: an vat ngoai tam nhin + LOD an trang tri nho o xa (fog che pop-in).
+// Chay ~7 lan/giay, chi doi active khi can.
+fn (mut g GameController) update_culling(dt f32) {
+	g.cull_t -= dt
+	if g.cull_t > 0 {
+		return
+	}
+	g.cull_t = 0.14
+	ahead := if g.quality == 1 { f32(98) } else { f32(68) }
+	lod_far := if g.quality == 1 { f32(80) } else { f32(54) }
+	for mut e in g.ents {
+		dz := e.z - g.ball_z
+		mut on := dz > -16 && dz < ahead
+		if on && e.kind == ent_deco && dz > lod_far && e.node.name in ['Fence', 'Tree'] {
+			on = false // LOD: hang rao/cay xa an han, nha/nui/co giu lai lam moc
+		}
+		if e.node.active != on {
+			e.node.active = on
+		}
+	}
 }
 
 fn (mut g GameController) update_camera(dt f32) {
@@ -1772,6 +1854,10 @@ pub fn (mut g GameController) update(dt f32) {
 		}
 	}
 	g.update_trail()
+	g.update_culling(dt)
+	if g.snow_node != unsafe { nil } && g.fx_on {
+		tr(mut g.snow_node).position = core.vec3(g.ball_x * 0.6, 0, g.ball_z + 14)
+	}
 	g.update_camera(dt)
 	// debug/state mirror for automated tests (also handy in the browser console)
 	mut st := g.scene().store
@@ -1780,4 +1866,8 @@ pub fn (mut g GameController) update(dt f32) {
 	st.set_int('hs_dbg_coins', g.coins)
 	st.set_int('hs_dbg_run_coins', g.run_coins)
 	st.set_int('hs_dbg_smashed', g.smashed)
+	st.set_int('hs_dbg_quality', g.quality)
+	st.set_int('hs_dbg_fx', if g.fx_on { 1 } else { 0 })
+	st.set_int('hs_dbg_world', g.world)
+	st.set_int('hs_dbg_speed', int(g.speed * 3.6))
 }

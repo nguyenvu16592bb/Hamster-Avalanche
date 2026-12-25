@@ -117,7 +117,7 @@ async function ensureHome(label) {
 if (!alive) {
   for (const n of ['run1 PLAY->sling', 'run1 launch->roll dist>=15m', 'run1 roll->coin rush', 'run1 Space->result',
     'run2 BACK TO SLING->launch', 'run2 pause freezes dist', 'run2 resume moves again', 'run2 rush STOP->result',
-    'result->home', 'shop buy upgrade0 (up0+1, coins-50)', 'skins pink (buy/select if affordable)',
+    'result->home', 'shop buy upgrade0 (up0+1, coins-40)', 'skins pink (buy/select if affordable)',
     'worlds opens', 'quests opens (+claim0 tap)', 'settings opens', 'settings toggle sound flips hs_sound',
     'reload keeps coins/best/up0'])
     check(n, false, 'skipped: boot never reached home');
@@ -191,12 +191,12 @@ if (!alive) {
   await sleep(600); await shot('09-shop.png');
   const beforeShop = await save();
   const up0Before = num(beforeShop, 'hs_up0'), coinsBeforeShop = num(beforeShop, 'hs_coins', num(beforeShop, 'hs_dbg_coins'));
-  await clickDesign(545, 300); // buy0, cost 50 at lv0
+  await clickDesign(560, 248); // buy0 center, cost 40 at lv0 (GFX local: test coords/cost were stale vs live layout)
   r = await waitFor(o => num(o, 'hs_up0') === up0Before + 1, 8000);
   const coinsAfterShop = num(r.save, 'hs_coins', num(r.save, 'hs_dbg_coins'));
-  check('shop buy upgrade0 (up0+1, coins-50)', r.ok && coinsAfterShop === coinsBeforeShop - 50,
+  check('shop buy upgrade0 (up0+1, coins-40)', r.ok && coinsAfterShop === coinsBeforeShop - 40,
     `up0 ${up0Before}->${r.save.hs_up0} coins ${coinsBeforeShop}->${coinsAfterShop}`);
-  await clickDesign(360, 1085); // back (top edge, clear of home bottom row) // back
+  await clickDesign(140, 1125); // shop back button center
   r = await waitState(1, 25000);
   check('shop back->home', r.ok, `state=${r.save.hs_dbg_state}`);
   if (!r.ok) await ensureHome('shop');

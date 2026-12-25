@@ -318,11 +318,12 @@ fn (mut g GameController) build_ui() {
 	mut settings := g.ui_group('settings')
 	g.add_panel(mut settings, 360, 670, 680, 1060, panel_c, 44)
 	g.add_label(mut settings, '', 'CAI DAT', 360, 150, 60, yellow, 'center')
-	g.add_btn(mut settings, 'set_sound', 'Am thanh: Bat', 360, 340, 520, 110, blue, 42)
-	g.add_btn(mut settings, 'set_music', 'Nhac nen: Bat', 360, 470, 520, 110, blue, 42)
-	g.add_btn(mut settings, 'set_vibrate', 'Rung: Bat', 360, 600, 520, 110, blue, 42)
-	g.add_btn(mut settings, 'set_quality', 'Chat luong: Cao', 360, 730, 520, 110, blue, 42)
-	g.add_label(mut settings, '', 'Hamster Tuyet - ban Velo Engine\nKeo bong xuong na, tha de phong.\nGiu keo de lai. Vuot len: nhay. Cham: tang toc.', 360, 900, 32, rgba(200, 225, 255, 255), 'center')
+	g.add_btn(mut settings, 'set_sound', 'Am thanh: Bat', 360, 320, 520, 100, blue, 42)
+	g.add_btn(mut settings, 'set_music', 'Nhac nen: Bat', 360, 438, 520, 100, blue, 42)
+	g.add_btn(mut settings, 'set_vibrate', 'Rung: Bat', 360, 556, 520, 100, blue, 42)
+	g.add_btn(mut settings, 'set_quality', 'Chat luong: Thap', 360, 674, 520, 100, blue, 42)
+	g.add_btn(mut settings, 'set_fx', 'Hieu ung: Bat', 360, 792, 520, 100, blue, 42)
+	g.add_label(mut settings, '', 'Hamster Tuyet - ban Velo Engine\nKeo bong xuong na, tha de phong.\nThap: nhe cho may yeu. Cao: bong do that.\nGiu keo de lai. Vuot len: nhay. Cham: tang toc.', 360, 940, 30, rgba(200, 225, 255, 255), 'center')
 	g.add_btn(mut settings, 'settings_back', '← Quay lai', 360, 1120, 340, 96, blue, 38)
 
 	// Pause overlay

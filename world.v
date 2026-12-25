@@ -121,10 +121,26 @@ fn (mut g GameController) put(mut parent core.Node, name string, key string, pos
 		rotation: core.vec3(0, yaw, 0)
 		scale:    core.vec3(s, s, s)
 	})
+	// GFX: chi vat phang (co/co quang/dich/doc/vet bang) moi can 2 mat; vat khoi kin 1 mat
+	// giam fill-rate. Blob shadow re (1 billboard gop) thay shadow map o tier Thap;
+	// vat nho/xa khong cast shadow map.
+	base := key.all_before('_')
+	flat := base in ['banner', 'aurora', 'finish', 'record', 'ramp', 'slick', 'dot']
 	mut r := n.add_component(&render3d.MeshRenderer3D{
 		texture:      assets.ref[assets.Texture]('hsv10020')
-		double_sided: true
+		double_sided: flat
 	})
+	r.shadow = base in ['house', 'plum', 'pine', 'straw', 'fence', 'pig', 'ice', 'basket', 'hamster', 'yarn']
+	r.shadow_size = match base {
+		'house' { f32(2.6) }
+		'plum', 'pine' { f32(1.5) }
+		'hamster', 'yarn' { f32(0.55) }
+		'fence' { f32(1.1) }
+		else { f32(0.8) }
+	}
+	if base in ['coin', 'dot', 'slick', 'aurora', 'banner', 'mountain', 'guard', 'finish', 'record'] {
+		r.cast_shadow = false
+	}
 	r.set_model(g.model(key))
 	parent.add_child(mut n)
 	return n
@@ -156,7 +172,8 @@ fn (mut g GameController) make_prop(mut parent core.Node, key string, x f32, z f
 fn (mut g GameController) make_coin(mut parent core.Node, x f32, z f32) &core.Node {
 	mut n := g.put(mut parent, 'Coin', 'coin', core.vec3(x, 0.8, z), 0, 1.15)
 	if mut r := n.get_component[render3d.MeshRenderer3D]() {
-		r.emissive = core.rgba(80, 50, 0, 255)
+		r.emissive = core.rgba(120, 78, 8, 255)
+		r.rim = 0.55
 	}
 	return n
 }
